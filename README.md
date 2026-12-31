@@ -40,3 +40,11 @@ page) and play.
 The local source is `template.html` + `build.py` + `assets/` (in `~/piano-sandbox/`); `build.py`
 gzip+base64-inlines OSMD and the four MusicXML scores (plus precomputed note lists and measure
 maps) into `index.html`. `index.html` is ready to serve as-is.
+
+## Entry gate
+
+The page opens with the same one-time entry gate as the hub (brandonzjg-ctrl.github.io): player
+name, birthdate, parent/guardian's Gmail when under 13, the Valley Policies tick, then a 6-digit
+seal code shown on the slip. `template.html` carries the gate (`<!-- sandbox-gate:start -->` right
+after `<meta charset>`), so every rebuild via `build.py` keeps it. The card lives in `localStorage`
+`sandbox-hub-card-v1`, shared with the hub and the other sandboxes on GitHub Pages.
