@@ -432,6 +432,7 @@ input[type=range]::-moz-range-thumb{width:12px; height:12px; border:none; border
   #phTitle{font-size:21px}
   .tl{display:none}
   #pianoTools{gap:6px 12px}
+  #metroDots{display:none}
 }
 @media (max-height: 720px){
   #freeHead{min-height:62px; padding-bottom:8px}
@@ -455,6 +456,36 @@ input[type=range]::-moz-range-thumb{width:12px; height:12px; border:none; border
   #freePane{padding:8px 10px 8px}
   #pianoTools{gap:6px 10px}
 }
+
+/* ---------- fire mode ---------- */
+#fireFx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:15; display:none}
+body.fire-on #fireFx{display:block}
+#fireBanner{position:fixed; left:50%; top:16%; transform:translate(-50%,-14px) scale(.95); opacity:0; pointer-events:none; z-index:55;
+  text-align:center; padding:15px 30px 13px; border-radius:18px; background:rgba(32,9,2,.85); border:1px solid rgba(255,124,40,.8);
+  box-shadow:0 14px 70px rgba(255,90,0,.45), inset 0 0 34px rgba(255,120,20,.22); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+#fireBanner b{display:block; font-family:var(--serif); font-weight:700; font-size:clamp(24px,4.4vw,44px); letter-spacing:.02em; color:#ffe0ad;
+  text-shadow:0 0 16px rgba(255,120,30,.95), 0 0 44px rgba(255,60,0,.6)}
+#fireBanner span{display:block; margin-top:3px; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#ffb070; opacity:.9}
+#fireBanner.on{animation:fireBannerIn 5.2s ease-out forwards}
+#fireBanner.on b{animation:fireFlicker .11s infinite alternate}
+@keyframes fireBannerIn{0%{opacity:0; transform:translate(-50%,-16px) scale(.94)} 5%{opacity:1; transform:translate(-50%,0) scale(1)} 82%{opacity:1; transform:translate(-50%,0) scale(1)} 100%{opacity:0; transform:translate(-50%,-10px) scale(.98)}}
+@keyframes fireFlicker{from{text-shadow:0 0 12px rgba(255,120,30,.9), 0 0 34px rgba(255,60,0,.45)} to{text-shadow:0 0 26px rgba(255,180,70,1), 0 0 62px rgba(255,70,0,.8)}}
+body.onfire #app{animation:fireShake .16s linear infinite}
+@keyframes fireShake{0%{transform:translate(0,0)} 25%{transform:translate(1.6px,-1.2px)} 50%{transform:translate(-1.2px,1.4px)} 75%{transform:translate(1.2px,1px)} 100%{transform:translate(0,0)}}
+body.onfire #keyboard{box-shadow:0 -10px 46px rgba(255,110,20,.45)}
+#fireBtn{white-space:nowrap}
+#fireBtn.on{background:linear-gradient(180deg,#ffb257,#e25a12); border-color:#ff9b3f; color:#1b0c02; font-weight:700; box-shadow:0 0 16px rgba(255,120,30,.5)}
+#heatWrap{display:flex; align-items:center; gap:6px}
+#heatWrap[hidden]{display:none}
+#heatBar{position:relative; display:block; width:62px; height:8px; border-radius:5px; overflow:hidden;
+  background:linear-gradient(90deg,#5fd39a,#ffd166 45%,#ff8a2a 75%,#ff3b1f)}
+#heatMask{position:absolute; right:0; top:0; bottom:0; width:100%; background:#1e2129; transition:width .1s linear}
+#heatDeg{font-family:var(--mono); font-size:11.5px; font-weight:700; color:#ffb070; min-width:34px; text-align:right}
+#heatWrap.hot #heatDeg{color:#ff7a34}
+#heatWrap.blaze #heatDeg{color:#ff4a1c}
+#heatCombo{font-family:var(--mono); font-size:11.5px; font-weight:700; color:#ffd166; min-width:34px}
+@media (max-width: 900px){ #heatBar{width:40px} #heatCombo{display:none} }
+@media (max-height: 720px){ #fireBanner{top:10%} }
 </style>
 </head>
 <body>
@@ -501,7 +532,7 @@ input[type=range]::-moz-range-thumb{width:12px; height:12px; border:none; border
       <div id="transport">
         <button id="playBtn" class="btn primary">Listen</button>
         <button id="restartBtn" class="btn">Restart</button>
-        <div class="tg"><span class="tl">Tempo</span><input id="tempo" type="range" min="50" max="120" step="5" value="100"><span id="tempoVal" class="tv">100%</span></div>
+        <div class="tg"><span class="tl">Tempo</span><input id="tempo" type="range" min="50" max="150" step="5" value="100"><span id="tempoVal" class="tv">100%</span></div>
         <label class="chk"><input id="followChk" type="checkbox" checked><span>Follow</span></label>
         <div class="tl2">
           <input id="progress" type="range" min="0" max="1000" step="1" value="0">
@@ -549,6 +580,14 @@ input[type=range]::-moz-range-thumb{width:12px; height:12px; border:none; border
         <button id="bpmUp" class="sbtn small" title="Faster">+</button>
         <span id="metroDots"><i></i><i></i><i></i><i></i></span>
       </div>
+      <div class="tgroup" id="fireGroup">
+        <button id="fireBtn" class="sbtn" title="Fire mode: misses and stray keys heat your seat (F)">🔥 Fire</button>
+        <div id="heatWrap" hidden>
+          <span id="heatBar" title="Butt heat"><i id="heatMask"></i></span>
+          <span id="heatDeg">36°</span>
+          <span id="heatCombo"></span>
+        </div>
+      </div>
       <div class="spacer"></div>
       <div class="tgroup">
         <span class="tl">Volume</span>
@@ -558,6 +597,9 @@ input[type=range]::-moz-range-thumb{width:12px; height:12px; border:none; border
     <div id="kbScroll"><div id="keyboard"></div></div>
   </footer>
 </div>
+
+<canvas id="fireFx" aria-hidden="true"></canvas>
+<div id="fireBanner" role="status" aria-live="assertive"><b>🔥 YOUR BUTT IS ON FIRE 🔥</b><span>too many misses — cool it</span></div>
 
 <div id="help" hidden>
   <div id="helpCard">
@@ -577,6 +619,8 @@ input[type=range]::-moz-range-thumb{width:12px; height:12px; border:none; border
     </div>
     <h4>Sheet music</h4>
     <p>Choose a piece in the top bar. <b>Listen</b> plays it; click any bar in the score to start from there. The tempo slider slows the music down for practice, <b>Follow</b> keeps the current bar in view, and the keys light blue while the score plays. Press <span class="kbd">Enter</span> to play or pause, <span class="kbd">Home</span> to go back to the start, <span class="kbd">Esc</span> to stop.</p>
+    <h4>Fire mode</h4>
+    <p>Press <b>🔥 Fire</b> (or <span class="kbd">F</span>) and the seat gets hot. In a piece, press <b>Listen</b> and play along: missed notes and stray keys add heat, hits cool you down — your first key press arms it, so you can still just listen. In free play, fast playing heats you and silence cools you. Reach 100° and <b>your butt catches fire</b>. The tempo slider goes to 150% if you want it worse.</p>
     <h4>Good to know</h4>
     <p>Sound turns on with your first click or key press. Scores are engraved in your browser from MusicXML (sources: the ASAP dataset, CC BY 4.0).</p>
     <button id="helpClose" class="btn">Close</button>
@@ -773,7 +817,9 @@ const S = {
   boxes: [], mt: [], notes: [], ends: [], dur: 0,
   playing: false, posT: 0, tempo: 1, t0: 0, schedIdx: 0, litI: 0, litE: 0,
   curMeasure: 0, follow: true, followHoldUntil: 0, lastSec: -1, scrub: false,
-  seq: 0, cache: {}
+  seq: 0, cache: {},
+  fire: false, heat: 0, fireArmed: false, fireCombo: 0, fireMaxCombo: 0, fireHits: 0, fireMisses: 0, fireWrong: 0,
+  onFireUntil: 0, fireBurning: false, pressQ: [], judgeI: 0, heatTs: 0
 };
 
 /* ---------------- keyboard DOM ---------------- */
@@ -886,6 +932,10 @@ function userNoteOn(m, vel, src){
   }
   vizNoteOn(m, vv);
   setChordUI();
+  if (S.fire){
+    if (S.pieceIdx < 0) fireAddHeat(FIRE.freeHit * (0.55 + 0.65 * vv));
+    else if (S.playing){ S.fireArmed = true; S.pressQ.push({ m: m, t: curSongT(), used: false }); }
+  }
 }
 function userNoteOff(m){
   m = m | 0;
@@ -979,6 +1029,7 @@ function vizCloseSustained(){
   vizSustained = [];
 }
 function sizeViz(){
+  sizeFireFx();
   const cv = $('#viz'), wrap = $('#vizWrap');
   if (!cv || !wrap) return;
   const r = wrap.getBoundingClientRect();
@@ -1332,6 +1383,9 @@ function startPlay(fromT){
   S.litI = lb(S.notes, pos, 0);
   S.litE = lb(S.ends, pos, 0);
   S.playing = true; S.lastSec = -1; S.scrub = false;
+  S.judgeI = lb(S.notes, pos - 0.05, 0);
+  S.pressQ = []; S.fireArmed = false; S.fireCombo = 0;
+  if (pos < 0.5){ S.fireHits = 0; S.fireMisses = 0; S.fireWrong = 0; S.fireMaxCombo = 0; }
   showMeasure(measureAtTime(pos), true);
   S.followHoldUntil = 0;
   updateTransport();
@@ -1341,6 +1395,7 @@ function pausePlayback(){
   const t = (S.actx ? (S.actx.currentTime - S.t0) * S.tempo : S.posT);
   S.posT = clamp(t, 0, S.dur);
   S.playing = false;
+  S.pressQ = []; S.fireArmed = false; S.fireCombo = 0;
   stopScoreVoices(); litClear();
   showMeasure(S.curMeasure, false);
   updateTransport();
@@ -1374,7 +1429,7 @@ function togglePlay(){
   else startPlay(S.posT >= S.dur - 0.15 ? 0 : S.posT);
 }
 function setTempo(x){
-  x = clamp(Math.round(x * 100) / 100, 0.5, 1.2);
+  x = clamp(Math.round(x * 100) / 100, 0.5, 1.5);
   const cur = S.playing ? curSongT() : null;
   S.tempo = x;
   $('#tempoVal').textContent = Math.round(x * 100) + '%';
@@ -1404,6 +1459,7 @@ function tickPlayer(songTForce){
   }
   while (S.litI < N.length && N[S.litI][0] <= songT){ litInc(N[S.litI][2]); S.litI++; }
   while (S.litE < S.ends.length && S.ends[S.litE][0] <= songT){ litDec(S.ends[S.litE][1]); S.litE++; }
+  if (S.fire && S.playing && S.pieceIdx >= 0) fireJudge(songT);
   const m = measureAtTime(songT);
   if (m !== S.curMeasure) showMeasure(m, false);
   followTo(S.curMeasure);
@@ -1415,11 +1471,212 @@ function tickPlayer(songTForce){
   if (songT >= S.dur + 0.25) finishPlayback();
 }
 
+
+/* ---------------- fire mode ---------------- */
+const FIRE = { wrong: 5, decay: 1.5, freeHit: 2.0, freeDecay: 7.0, burnMs: 5200, coolAfter: 48 };
+let fireParticles = [];
+function fireTol(){ return clamp(0.12 * S.tempo, 0.07, 0.26); }
+function fireTempC(){ return Math.round(36 + clamp(S.heat, 0, 100) * 0.64); }
+function isOnFire(){ return performance.now() < S.onFireUntil; }
+function fireInfo(){
+  return { on: S.fire, heat: +(+S.heat).toFixed(1), tempC: fireTempC(), onFire: isOnFire(), armed: S.fireArmed,
+    combo: S.fireCombo, maxCombo: S.fireMaxCombo, hits: S.fireHits, misses: S.fireMisses, wrong: S.fireWrong, particles: fireParticles.length };
+}
+function fireUI(){
+  const w = $('#heatWrap'); if (!w) return;
+  const heat = clamp(S.heat, 0, 100), burning = isOnFire();
+  $('#heatMask').style.width = (100 - heat).toFixed(1) + '%';
+  $('#heatDeg').textContent = fireTempC() + '°';
+  w.classList.toggle('hot', heat >= 55 && !burning);
+  w.classList.toggle('blaze', burning);
+  $('#heatCombo').textContent = (S.pieceIdx >= 0 && S.fireCombo >= 3) ? ('×' + S.fireCombo) : '';
+}
+function setFire(on){
+  S.fire = !!on;
+  $('#fireBtn').classList.toggle('on', S.fire);
+  $('#fireBtn').setAttribute('aria-pressed', S.fire ? 'true' : 'false');
+  $('#heatWrap').hidden = !S.fire;
+  document.body.classList.toggle('fire-on', S.fire);
+  S.heatTs = 0;
+  if (!S.fire){
+    S.heat = 0; S.onFireUntil = 0; S.fireBurning = false; S.fireCombo = 0; S.pressQ = []; S.fireArmed = false;
+    document.body.classList.remove('onfire');
+    $('#fireBanner').classList.remove('on');
+    fireParticles.length = 0;
+    const cv = $('#fireFx'); if (cv && cv._ctx) cv._ctx.clearRect(0, 0, cv._w || 0, cv._h || 0);
+  }
+  fireUI(); saveState();
+}
+function fireSound(){
+  const ctx = S.actx; if (!ctx || ctx.state !== 'running') return;
+  try {
+    const t0 = ctx.currentTime, vol = clamp(S.volume, 0, 1);
+    const dur = 1.5, len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++){ const x = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 1.35); }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(220, t0); bp.frequency.exponentialRampToValueAtTime(2600, t0 + 0.35); bp.frequency.exponentialRampToValueAtTime(420, t0 + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.42 * vol, t0 + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(t0); src.stop(t0 + dur);
+    const osc = ctx.createOscillator(); osc.type = 'sine';
+    osc.frequency.setValueAtTime(165, t0); osc.frequency.exponentialRampToValueAtTime(46, t0 + 0.5);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.32 * vol, t0 + 0.03); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+    osc.connect(og); og.connect(ctx.destination); osc.start(t0); osc.stop(t0 + 0.6);
+    for (let k = 0; k < 7; k++){
+      const when = t0 + 0.1 + Math.random() * 1.1;
+      const cl = Math.floor(ctx.sampleRate * 0.03);
+      const cb = ctx.createBuffer(1, cl, ctx.sampleRate); const cd = cb.getChannelData(0);
+      for (let i = 0; i < cl; i++) cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / cl, 2.5);
+      const cs = ctx.createBufferSource(); cs.buffer = cb;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+      const cg = ctx.createGain(); cg.gain.value = 0.16 * vol;
+      cs.connect(hp); hp.connect(cg); cg.connect(ctx.destination); cs.start(when);
+    }
+  } catch (e) { _errs.push('fireSfx: ' + e); }
+}
+function igniteFire(now){
+  if (now == null) now = performance.now();
+  S.onFireUntil = now + FIRE.burnMs; S.fireBurning = true; S.heat = 100;
+  document.body.classList.add('onfire');
+  const b = $('#fireBanner'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+  fireSound();
+  fireUI();
+}
+function fireAddHeat(d){
+  if (!S.fire) return;
+  const now = performance.now();
+  if (now < S.onFireUntil) return;
+  S.heat = clamp(S.heat + d, 0, 100);
+  if (S.heat >= 100) igniteFire(now);
+  fireUI();
+}
+function fireJudge(songT){
+  const N = S.notes, tol = fireTol();
+  if (!S.fireArmed){
+    // just listening: skip everything that already went by, so arming never back-dates misses
+    S.judgeI = lb(N, songT - tol, 0);
+    if (S.pressQ.length) S.pressQ = [];
+    return;
+  }
+  // piece-independent balance: missing everything adds 42°/s, playing everything right cools 9°/s,
+  // so ~80% accuracy is the break-even line whatever the note density
+  const rate = clamp(S.notes.length / Math.max(1, S.dur), 2, 40);
+  const missHeat = 42 / rate, hitCool = -Math.min(1.6, 9 / rate);
+  while (S.judgeI < N.length && N[S.judgeI][0] < songT - tol){
+    const n = N[S.judgeI++]; let hit = false;
+    for (let k = 0; k < S.pressQ.length; k++){
+      const p = S.pressQ[k];
+      if (!p.used && p.m === n[2] && Math.abs(p.t - n[0]) <= tol + 0.025){ p.used = true; hit = true; break; }
+    }
+    if (hit){
+      S.fireHits++; S.fireCombo++;
+      if (S.fireCombo > S.fireMaxCombo) S.fireMaxCombo = S.fireCombo;
+      fireAddHeat(hitCool);
+    } else {
+      S.fireMisses++; S.fireCombo = 0;
+      fireAddHeat(missHeat);
+    }
+  }
+  for (let k = S.pressQ.length - 1; k >= 0; k--){
+    const p = S.pressQ[k];
+    if (p.t < songT - (2 * tol + 0.04)){
+      if (!p.used){ S.fireWrong++; S.fireCombo = 0; fireAddHeat(FIRE.wrong); }
+      S.pressQ.splice(k, 1);
+    }
+  }
+}
+function sizeFireFx(){
+  const cv = $('#fireFx'); if (!cv) return;
+  const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  const w = window.innerWidth || 800, h = window.innerHeight || 600;
+  if (cv._w === w && cv._h === h && cv._dpr === dpr) return;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  cv._w = w; cv._h = h; cv._dpr = dpr;
+  cv._ctx = cv.getContext('2d');
+  if (cv._ctx) cv._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function fireNoise(x, t, s){
+  const a = Math.sin(x * 0.013 + t * 2.9 + s);
+  const b = Math.sin(x * 0.037 - t * 5.1 + s * 1.7);
+  const c = Math.sin(x * 0.071 + t * 8.3 + s * 2.3);
+  const d = Math.sin(x * 0.0055 - t * 1.3 + s * 0.9);
+  const v = Math.max(0.05, 0.5 + 0.5 * (0.45 * a + 0.30 * b + 0.17 * c + 0.34 * d));
+  return Math.pow(v, 1.8) * 1.3;
+}
+function flameLayer(g, W, H, baseH, t, seed, step, fill){
+  g.fillStyle = fill;
+  g.beginPath(); g.moveTo(-step, H + 2);
+  for (let x = -step; x <= W + step; x += step) g.lineTo(x, H - baseH * fireNoise(x, t, seed));
+  g.lineTo(W + step, H + 2); g.closePath(); g.fill();
+}
+function drawFireFx(now, dt, burning){
+  const cv = $('#fireFx'); if (!cv) return;
+  if (!cv._ctx || cv._w !== window.innerWidth || cv._h !== window.innerHeight) sizeFireFx();
+  const g = cv._ctx, W = cv._w, H = cv._h; if (!g) return;
+  g.clearRect(0, 0, W, H);
+  const level = burning ? 1 : clamp(S.heat / 100, 0, 1);
+  if (level < 0.015 && !fireParticles.length) return;
+  const t = now / 1000;
+  const bh = H * (burning ? 0.46 : 0.015 + 0.055 * level);
+  const grad = g.createLinearGradient(0, H - bh * 0.9, 0, H);
+  grad.addColorStop(0, 'rgba(255,120,20,0)');
+  grad.addColorStop(1, 'rgba(255,95,10,' + (0.30 + 0.34 * level).toFixed(3) + ')');
+  g.fillStyle = grad; g.fillRect(0, H - bh, W, bh);
+  g.globalCompositeOperation = 'lighter';
+  flameLayer(g, W, H, bh * 1.05, t, 0.0, 20, 'rgba(255,64,8,' + (0.42 * level).toFixed(3) + ')');
+  flameLayer(g, W, H, bh * 0.82, t, 1.7, 16, 'rgba(255,120,18,' + (0.46 * level).toFixed(3) + ')');
+  flameLayer(g, W, H, bh * 0.52, t, 2.9, 14, 'rgba(255,200,70,' + (0.34 * level).toFixed(3) + ')');
+  const want = Math.min(140, Math.round(level * level * 70 + (burning ? 60 : 0)));
+  let guard = 0;
+  while (fireParticles.length < want && level > 0.04 && guard++ < 8){
+    fireParticles.push({ x: Math.random() * W, y: H - Math.random() * 30, vx: (Math.random() - 0.5) * 34,
+      vy: -(60 + Math.random() * (200 + 300 * level)), age: 0, life: 0.7 + Math.random() * 1.4, r: 1.1 + Math.random() * 2.4, hue: 16 + Math.random() * 30 });
+  }
+  for (let i = fireParticles.length - 1; i >= 0; i--){
+    const p = fireParticles[i];
+    p.age += dt; if (p.age >= p.life){ fireParticles.splice(i, 1); continue; }
+    p.x += (p.vx + Math.sin(t * 3 + p.y * 0.02) * 26) * dt; p.y += p.vy * dt; p.vy *= (1 - 0.30 * dt);
+    const k = 1 - p.age / p.life;
+    g.fillStyle = 'hsla(' + p.hue.toFixed(0) + ',100%,' + (56 + 26 * k).toFixed(0) + '%,' + Math.min(1, k * 1.15).toFixed(3) + ')';
+    g.beginPath(); g.arc(p.x, p.y, p.r * (0.45 + 0.7 * k), 0, 6.2832); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  if (burning){
+    const vg = g.createRadialGradient(W / 2, H * 0.62, Math.min(W, H) * 0.30, W / 2, H * 0.62, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, 'rgba(255,90,10,0)');
+    vg.addColorStop(1, 'rgba(255,80,0,' + (0.20 + 0.05 * Math.sin(t * 9)).toFixed(3) + ')');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
+}
+function fireTick(now){
+  if (!S.fire) return;
+  const dt = Math.min(0.1, Math.max(0, (now - (S.heatTs || now)) / 1000));
+  S.heatTs = now;
+  const burning = now < S.onFireUntil;
+  if (burning){
+    S.heat = 100;
+  } else {
+    if (S.fireBurning){
+      S.fireBurning = false; S.heat = FIRE.coolAfter;
+      document.body.classList.remove('onfire');
+      S.fireArmed = false; S.fireCombo = 0; S.pressQ = [];
+    }
+    const cool = S.pieceIdx < 0 ? FIRE.freeDecay : FIRE.decay;
+    S.heat = clamp(S.heat - cool * dt, 0, 100);
+  }
+  drawFireFx(now, dt, burning);
+  fireUI();
+}
+
 /* ---------------- persistence ---------------- */
 function saveState(){
   try {
     localStorage.setItem(KEY_SCORE, JSON.stringify({
-      piece: S.pieceIdx, vol: S.volume, hints: S.hints, base: S.base, tempo: S.tempo, follow: S.follow
+      piece: S.pieceIdx, vol: S.volume, hints: S.hints, base: S.base, tempo: S.tempo, follow: S.follow, fire: S.fire
     }));
   } catch (e) {}
 }
@@ -1430,8 +1687,9 @@ function restoreState(){
     if (typeof o.vol === 'number') setVolume(o.vol);
     if (typeof o.hints === 'boolean') S.hints = o.hints;
     if (typeof o.base === 'number') S.base = clamp(Math.round(o.base / 12) * 12, 24, 72);
-    if (typeof o.tempo === 'number') S.tempo = clamp(o.tempo, 0.5, 1.2);
+    if (typeof o.tempo === 'number') S.tempo = clamp(o.tempo, 0.5, 1.5);
     if (typeof o.follow === 'boolean') S.follow = o.follow;
+    if (typeof o.fire === 'boolean') setFire(o.fire);
     $('#vol').value = Math.round(S.volume * 100);
     $('#vol').style.setProperty('--p', (S.volume * 100) + '%');
     $('#followChk').checked = S.follow;
@@ -1521,6 +1779,7 @@ function bindEvents(){
   $('#octUp').addEventListener('click', function(){ shiftOctave(1); });
   $('#susBtn').addEventListener('click', function(){ S.pedalLatch = !S.pedalLatch; pedalChanged(); });
   $('#hintBtn').addEventListener('click', function(){ S.hints = !S.hints; updateKeyHints(); saveState(); });
+  $('#fireBtn').addEventListener('click', function(){ setFire(!S.fire); });
   $('#metroBtn').addEventListener('click', function(){ setMetroOn(!metro.on); });
   $('#bpmDown').addEventListener('click', function(){ setBpm(metro.bpm - 4); });
   $('#bpmUp').addEventListener('click', function(){ setBpm(metro.bpm + 4); });
@@ -1553,6 +1812,7 @@ function bindEvents(){
     if (e.code === 'Escape'){ if (e.repeat) return; if (S.playing) pausePlayback(); return; }
     if (e.code === 'Enter'){ if (!e.repeat){ e.preventDefault(); togglePlay(); } return; }
     if (e.code === 'Home'){ if (!e.repeat){ e.preventDefault(); if (S.pieceIdx >= 0 && S.osmdReady){ if (S.playing) startPlay(0); else seekTo(0, true); } } return; }
+    if (e.code === 'KeyF'){ if (!e.repeat) setFire(!S.fire); return; }
     const off = KEY_OFF.get(e.code);
     if (off !== undefined && !e.repeat){
       const m = S.base + off;
@@ -1613,7 +1873,7 @@ function fsFail(){ toast('Fullscreen is blocked here — open this page in a bro
 function openHelp(){ $('#help').hidden = false; }
 function closeHelp(){ $('#help').hidden = true; }
 function onResizeNow(){
-  layoutKeys(); sizeViz(); updateTabs();
+  layoutKeys(); sizeViz(); sizeFireFx(); updateTabs();
   if (S.pieceIdx >= 0 && S.osmdReady && !S.rendering) rerenderForWidth();
 }
 
@@ -1624,10 +1884,11 @@ function frame(){
   if (S.pieceIdx < 0) drawViz(nowMs);
   if (S.playing) tickPlayer(null);
   if (metro.on) tickMetro();
+  fireTick(nowMs);
 }
 function init(){
   buildKeys(); buildTabs(); bindEvents();
-  layoutKeys(); sizeViz();
+  layoutKeys(); sizeViz(); sizeFireFx();
   const savedPiece = restoreState();
   updateTabs(); setChordUI(); setBpm(metro.bpm);
   const vol = $('#vol'); vol.style.setProperty('--p', vol.value + '%');
@@ -1649,7 +1910,8 @@ window.__piano = {
       pedal: !!(S.pedalSpace || S.pedalLatch), base: S.base,
       voices: S.synth ? S.synth.voiceCount() : 0, audio: S.actx ? S.actx.state : 'none',
       vizCount: vizHist.length, chord: (detectChord(Array.from(userCount.keys())) || {}).name || null,
-      follow: S.follow, hints: S.hints, volume: S.volume
+      follow: S.follow, hints: S.hints, volume: S.volume,
+      fire: S.fire, heat: +(+S.heat).toFixed(1), onFire: isOnFire(), armed: S.fireArmed, fireCombo: S.fireCombo
     };
   },
   piece: function(){
@@ -1681,7 +1943,14 @@ window.__piano = {
   boxFor: function(m){ const b = S.boxes[m]; return b ? { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) } : null; },
   makeSynth: function(ctx){ return new PianoSynth(ctx, ctx.destination); },
   viz: function(){ return { count: vizHist.length, open: vizHist.filter(function(n){ return n.t1 == null; }).length }; },
-  showHelp: function(v){ $('#help').hidden = !v; }
+  showHelp: function(v){ $('#help').hidden = !v; },
+  fire: function(on){ if (on !== undefined) setFire(!!on); return fireInfo(); },
+  songT: function(){ return curSongT(); },
+  due: function(t, win){
+    const out = [], N = S.notes || [], w = win == null ? 0.1 : win;
+    for (let i = lb(N, t, 0); i < N.length && N[i][0] <= t + w; i++) out.push([N[i][0], N[i][2]]);
+    return out;
+  }
 };
 function readGlow(){
   const g = $('#measureGlow');

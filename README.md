@@ -21,8 +21,15 @@ page) and play.
   4. Beethoven — Sonata No. 23 “Appassionata”, I. Allegro assai (F minor, 264 bars)
 
   Listen to the piece as performed (tempo map from the aligned MIDI), follow the amber bar highlight
-  on the score, click a bar to seek, watch the keys light up, slow it down with the TEMPO slider
-  (25–150 %), or turn Follow off and read at your own pace.
+  on the score, click a bar to seek, watch the keys light up, slow it down — or push it up — with
+  the TEMPO slider (50–150 %), or turn Follow off and read at your own pace.
+- **🔥 Fire mode** (`F`, or the Fire button in the bottom toolbar): adds a seat-temperature gauge.
+  In a piece, press **Listen** and start playing — your first key press arms it (listening alone
+  adds no heat). Missed notes and stray keys add heat, hits build a combo and cool you down:
+  missing everything adds ~42 °/s, playing everything right cools ~9 °/s, so roughly 80 % accuracy
+  is the break-even line whatever the note density. In free play, fast playing heats you and
+  silence cools you. Reach 100 ° and **your butt catches fire** — layered flames, rising embers, a
+  shaking screen, a whoosh and a banner — then it cools back to 48 ° after five seconds and disarms.
 - **Extras**: metronome with beat dots + BPM, key labels toggle, sustain latch, volume, fullscreen,
   in-app help.
 
