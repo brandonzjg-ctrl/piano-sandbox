@@ -30,6 +30,10 @@ page) and play.
   is the break-even line whatever the note density. In free play, fast playing heats you and
   silence cools you. Reach 100 ° and **your butt catches fire** — layered flames, rising embers, a
   shaking screen, a whoosh and a banner — then it cools back to 48 ° after five seconds and disarms.
+- **💨 Farts** (`A`, or the Fart button next to Fire): every press synthesises a new one on the fly —
+  random pitch drop, flutter rate, length, distortion and the odd stutter, so no two are alike — and
+  puffs a yellow-green gas cloud out of the keyboard. With Fire mode on, each fart also makes gas:
+  **+14 °** on the seat gauge, enough to tip you over 100 ° and light the fire.
 - **Extras**: metronome with beat dots + BPM, key labels toggle, sustain latch, volume, fullscreen,
   in-app help.
 
